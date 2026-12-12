@@ -1,0 +1,65 @@
+name: Weekly History Squash
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Skip the minimum commit count check"
+        type: boolean
+        default: false
+
+  schedule:
+    # weekly, Sunday 04:00 UTC = Sunday 12:00 Asia/Shanghai
+    - cron: "0 4 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-squash
+  cancel-in-progress: false
+
+jobs:
+  squash:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Count commits
+        id: count
+        run: |
+          N=$(git rev-list --count HEAD)
+          echo "count=$N" >> "$GITHUB_OUTPUT"
+          echo "current commit count: $N"
+          if [ "$N" -ge 40 ]; then echo "enough=true" >> "$GITHUB_OUTPUT"; else echo "enough=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Squash history into one commit
+        if: github.event_name == 'schedule' || inputs.force || steps.count.outputs.enough == 'true'
+        run: |
+          set -e
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          BEFORE=$(git rev-list --count HEAD)
+          SIZE=$(du -sh .git | cut -f1)
+          echo "before: $BEFORE commits, .git $SIZE"
+
+          # orphan branch carrying the exact current working tree
+          git checkout --orphan squash-tmp
+          git add -A
+          git commit -q -m "chore: weekly history squash ($BEFORE commits -> 1)"
+
+          # replace main
+          git branch -D main || true
+          git branch -m main
+
+          git push --force origin main
+
+          echo "after: $(git rev-list --count HEAD) commit(s)"
+
+      - name: Nothing to squash
+        if: github.event_name == 'schedule' && steps.count.outputs.enough != 'true'
+        run: echo "only ${{ steps.count.outputs.count }} commits, skipped"
