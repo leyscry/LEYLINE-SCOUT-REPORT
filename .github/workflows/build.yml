@@ -90,3 +90,16 @@ jobs:
         run: |
           cd Forbidden-Scroll
           python liquidity_radar.py
+
+
+      # ==========================================
+      # 通知预览站立刻重建（跨仓只能 repository_dispatch）
+      # ==========================================
+      - name: Notify preview to rebuild
+        if: success()
+        run: |
+          curl --fail --silent --show-error -X POST \
+            -H "Authorization: token ${{ secrets.GHP_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/leyscry/LEYLINE-PREVIEW/dispatches \
+            -d '{"event_type":"reports-updated"}'
