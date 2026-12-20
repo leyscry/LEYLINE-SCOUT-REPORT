@@ -1,0 +1,110 @@
+name: Weekly History Squash
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Skip the minimum commit count check"
+        type: boolean
+        default: false
+      keep_days:
+        description: "Keep reports newer than N days (newest of each report is always kept)"
+        type: string
+        default: "30"
+
+  schedule:
+    # weekly, Sunday 04:00 UTC = Sunday 12:00 Asia/Shanghai
+    - cron: "0 4 * * 0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-squash
+  cancel-in-progress: false
+
+jobs:
+  squash:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Prune old reports
+        env:
+          KEEP_DAYS: ${{ inputs.keep_days || '30' }}
+        run: |
+          python3 - <<'PY'
+          import os, re, time
+          from pathlib import Path
+
+          keep_days = int(os.environ.get("KEEP_DAYS", "30"))
+          cutoff = time.time() - keep_days * 86400
+          root = Path("reports")
+
+          if not root.exists():
+              print("no reports dir, skip")
+              raise SystemExit(0)
+
+          groups = {}
+          for p in root.rglob("*"):
+              if not p.is_file():
+                  continue
+              m = re.match(r"^(\d+)_(.+)$", p.name)
+              if not m:
+                  print(f"keep (no timestamp prefix): {p}")
+                  continue
+              groups.setdefault((str(p.parent), m.group(2)), []).append((int(m.group(1)), p))
+
+          removed = kept = freed = 0
+          for items in groups.values():
+              items.sort()
+              newest = items[-1][1]
+              for ts, p in items:
+                  if p == newest or ts >= cutoff:
+                      kept += 1
+                      continue
+                  freed += p.stat().st_size
+                  p.unlink()
+                  removed += 1
+
+          print(f"prune: keep_days={keep_days} removed={removed} kept={kept} freed={freed/1048576:.1f} MB")
+          PY
+
+      - name: Count commits
+        id: count
+        run: |
+          N=$(git rev-list --count HEAD)
+          echo "count=$N" >> "$GITHUB_OUTPUT"
+          echo "current commit count: $N"
+          if [ "$N" -ge 40 ]; then echo "enough=true" >> "$GITHUB_OUTPUT"; else echo "enough=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Squash history into one commit
+        if: github.event_name == 'schedule' || inputs.force || steps.count.outputs.enough == 'true'
+        run: |
+          set -e
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          BEFORE=$(git rev-list --count HEAD)
+          SIZE=$(du -sh .git | cut -f1)
+          echo "before: $BEFORE commits, .git $SIZE"
+
+          # orphan branch carrying the exact current working tree
+          git checkout --orphan squash-tmp
+          git add -A
+          git commit -q -m "chore: weekly history squash ($BEFORE commits -> 1)"
+
+          # replace main
+          git branch -D main || true
+          git branch -m main
+
+          git push --force origin main
+
+          echo "after: $(git rev-list --count HEAD) commit(s)"
+
+      - name: Nothing to squash
+        if: github.event_name == 'schedule' && steps.count.outputs.enough != 'true'
+        run: echo "only ${{ steps.count.outputs.count }} commits, skipped"
