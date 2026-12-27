@@ -1,0 +1,159 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Short-Term Liquidity Radar</title><style>
+:root{--bg:#0b0e14;--panel:#11161f;--fg:#e6edf3;--sub:#7d8590;--line:#1f2630;
+--blue:#58a6ff;--green:#3fb950;--amber:#d29922;--red:#f85149}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:14px/1.65 -apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:48px 28px 72px}
+h1{font-size:20px;margin:0;font-weight:600;letter-spacing:.01em}
+.sub{color:var(--sub);font-size:12px;margin-top:6px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;
+border-bottom:1px solid var(--line);padding-bottom:18px}
+.regime{font-size:12px;color:var(--amber);text-align:right;line-height:1.7}
+.hero{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+margin:26px 0 0;border:1px solid var(--line)}
+.tile{background:var(--panel);padding:18px 18px 16px}
+.tl{color:var(--sub);font-size:11px;letter-spacing:.06em}
+.tv{font-size:26px;font-weight:600;margin:6px 0 4px;
+font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.ts{color:var(--sub);font-size:11px;line-height:1.5}
+.verdict{margin-top:26px;border-left:2px solid var(--blue);padding:2px 0 2px 18px}
+.verdict h2{font-size:16px;margin:0 0 12px;font-weight:600}
+.lrow{display:grid;grid-template-columns:76px 78px 1fr;gap:8px;
+padding:5px 0;font-size:13px;border-top:1px solid rgba(255,255,255,.03)}
+.lk{color:var(--sub)} .lb{white-space:nowrap} .lt{color:#c9d1d9}
+.alerts{margin-top:24px;display:flex;flex-direction:column;gap:8px}
+.alert{display:flex;gap:12px;padding:11px 14px;border-radius:4px;
+font-size:12.5px;background:var(--panel);border-left:2px solid var(--sub)}
+.alert b{white-space:nowrap;font-weight:600}
+.alert span{color:#b3bcc6}
+.alert.bad{border-left-color:var(--red)} .alert.warn{border-left-color:var(--amber)}
+.alert.ok{border-left-color:var(--green)}
+table{width:100%;border-collapse:collapse;margin-top:28px;font-size:13px}
+th{text-align:left;color:var(--sub);font-weight:500;font-size:11px;
+letter-spacing:.06em;padding:0 10px 9px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:top}
+.lay{color:var(--sub);font-variant-numeric:tabular-nums;width:38px}
+.nm{color:#c9d1d9} .st{white-space:nowrap} .rd{font-variant-numeric:tabular-nums}
+.ev{color:var(--sub);font-size:11.5px} .dt{color:var(--sub);font-size:11.5px;
+white-space:nowrap;font-variant-numeric:tabular-nums}
+.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+margin-top:30px;border:1px solid var(--line)}
+.chart{background:var(--panel);padding:14px 14px 8px}
+.ct{color:var(--sub);font-size:11px;margin-bottom:6px}
+.spark{width:100%;height:64px;display:block}
+.empty{color:var(--sub);font-size:11px;padding:20px 0}
+.method{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);
+color:var(--sub);font-size:12px;line-height:1.85}
+.method b{color:#c9d1d9;font-weight:600}
+.method table{margin-top:10px;font-size:11.5px}
+.method td{padding:6px 10px}
+@media(max-width:820px){.hero{grid-template-columns:repeat(2,1fr)}
+.charts{grid-template-columns:1fr}.wrap{padding:28px 16px 48px}
+.head{flex-direction:column;align-items:flex-start;gap:10px}.regime{text-align:left}}
+.sat{margin-top:34px;border-top:1px solid var(--line);padding-top:22px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+.sh b{font-size:14px;font-weight:600}
+.sh span{color:var(--sub);font-size:11.5px}
+.k3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+border:1px solid var(--line);margin-top:14px}
+.k{background:var(--panel);padding:14px 16px}
+.kt{color:var(--sub);font-size:11px;letter-spacing:.04em}
+.kv{font-size:23px;font-weight:600;margin:5px 0 0;font-variant-numeric:tabular-nums}
+.kv i{font-style:normal;font-size:12px;color:var(--sub);margin-left:3px}
+.sparkwrap{margin-top:16px}
+.ixl{margin-top:16px}
+.ixl td{padding:8px 10px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.note{margin-top:14px;color:var(--sub);font-size:11.5px;line-height:1.75}
+@media(max-width:820px){.k3{grid-template-columns:1fr}}
+.home{display:inline-block;margin:4px 0 16px;color:#5f7fa3;text-decoration:none;font-size:12px;letter-spacing:1.5px}.home:hover{color:#4ba3e3}
+</style></head><body><div class="wrap">
+<a class="home" href="../">← LEYLINE OBSERVATORY</a>
+
+<div class="head">
+ <div><h1>Short-Term Liquidity Radar</h1>
+ <div class="sub">data as of 2026-12-21 · generated 2026-12-22 05:20 UTC ·
+ NY Fed / FRED / US Treasury / CFTC</div></div>
+ <div class="regime">policy step +25bp on 2026-12-10<br>session 8</div>
+</div>
+
+<div class="hero">
+<div class="tile"><div class="tl">NET LIQUIDITY</div>
+  <div class="tv">$5.848T</div>
+  <div class="ts">reserves $2,920B · TGA $902B · RRP $0.30B</div></div>
+<div class="tile"><div class="tl">COLLATERAL RESIDUAL</div>
+  <div class="tv">43rd</div>
+  <div class="ts">cut pricing stripped · loose below the 20th</div></div>
+<div class="tile"><div class="tl">LEVERAGE CROWDING</div>
+  <div class="tv">8th</div>
+  <div class="ts">lower = shorter · 0th = shortest in a year</div></div>
+<div class="tile"><div class="tl">WORST AUCTION</div>
+  <div class="tv">36.0%</div>
+  <div class="ts">26-Week dealer share · median 29.8%</div></div></div>
+
+<div class="verdict"><h2>Pipe is neutral; no tradable marginal change</h2><div class="lrow"><span class="lk">Collateral</span><span class="lb">🟡 Neutral</span><span class="lt">neutral: no extra pressure on the collateral side (residual at the 43rd percentile)</span></div><div class="lrow"><span class="lk">Auction</span><span class="lb">🟡 Normal</span><span class="lt">dealer share inside the normal range for the term</span></div><div class="lrow"><span class="lk">Leverage</span><span class="lb">🟡 Flat</span><span class="lt">net short -2539k contracts, flat; 8th percentile of the past year (lower = shorter)</span></div></div>
+<div class="alerts"><div class="alert ok"><b>No alerts</b><span>all four layers are inside their normal ranges</span></div></div>
+
+<table><thead><tr><th>Layer</th><th>Link</th><th>State</th><th>Reading</th>
+<th>Evidence strength</th><th>Date</th></tr></thead><tbody><tr><td class="lay">L0</td><td><span class="nm">Liquidity level</span></td><td class="st">— Level</td><td class="rd">reserves $2.919T (week -123.4B) · net liquidity $5.848T</td><td class="ev">Descriptive</td><td class="dt">2026-12-16</td></tr><tr><td class="lay">L1</td><td><span class="nm">Overnight price</span></td><td class="st">🟢 Calm</td><td class="rd">SOFR−IORB +3.0bp · 5d +5.0bp (+0.9σ)</td><td class="ev">No direction · volatility only</td><td class="dt">2026-12-18</td></tr><tr><td class="lay">L2</td><td><span class="nm">Collateral</span></td><td class="st">🟡 Neutral</td><td class="rd">DTB3−IORB +15.0bp · residual +11.0bp after stripping cut pricing (43rd percentile)</td><td class="ev">Weak but real · only layer with signal</td><td class="dt">2026-12-18</td></tr><tr><td class="lay">L3</td><td><span class="nm">Auction absorption</span></td><td class="st">🟡 Normal</td><td class="rd">worst 26-Week: dealers 36.0% (+6.2pp vs median) · latest 26-Week 36.0%</td><td class="ev">Event-driven · not backtestable, but a hard constraint</td><td class="dt">2026-12-21</td></tr><tr><td class="lay">L4</td><td><span class="nm">Leverage scale</span></td><td class="st">🟡 Flat</td><td class="rd">10Y leveraged net short -2539k contracts (4w +1%) · 7th percentile of the past year · dealer position at 73rd percentile</td><td class="ev">No direction · scale and crowding only</td><td class="dt">2026-12-16</td></tr></tbody></table>
+
+<div class="charts">
+<div class="chart"><div class="ct">SOFR−IORB · last 30 sessions (bp)</div>
+  <svg viewBox="0 0 300 64" preserveAspectRatio="none" class="spark"><line x1="8" y1="49.6" x2="292" y2="49.6" stroke="#30363d" stroke-dasharray="3 3"/><polyline points="8.0,43.2 17.8,52.8 27.6,56.0 37.4,52.8 47.2,49.6 57.0,49.6 66.8,40.0 76.6,43.2 86.3,49.6 96.1,46.4 105.9,43.2 115.7,43.2 125.5,36.8 135.3,33.6 145.1,24.0 154.9,8.0 164.7,11.2 174.5,20.8 184.3,40.0 194.1,46.4 203.9,46.4 213.7,46.4 223.4,46.4 233.2,49.6 243.0,56.0 252.8,52.8 262.6,33.6 272.4,40.0 282.2,43.2 292.0,40.0" fill="none" stroke="#58a6ff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="292.0" cy="40.0" r="2.6" fill="#58a6ff"/><text x="288" y="13" fill="#58a6ff" font-size="10" text-anchor="end">3.0</text></svg></div>
+<div class="chart"><div class="ct">DTB3−IORB residual after 2Y · last 60 sessions (bp) · through the step</div>
+  <svg viewBox="0 0 300 64" preserveAspectRatio="none" class="spark"><line x1="8" y1="50.2" x2="292" y2="50.2" stroke="#30363d" stroke-dasharray="3 3"/><polyline points="8.0,56.0 12.8,50.2 17.6,46.3 22.4,42.1 27.3,45.0 32.1,47.4 36.9,46.4 41.7,50.2 46.5,43.7 51.3,41.6 56.1,37.3 60.9,29.6 65.8,27.4 70.6,22.0 75.4,21.3 80.2,15.4 85.0,20.5 89.8,14.9 94.6,19.0 99.5,24.1 104.3,14.7 109.1,16.5 113.9,18.0 118.7,15.2 123.5,21.7 128.3,22.6 133.2,26.7 138.0,21.5 142.8,22.3 147.6,23.4 152.4,25.3 157.2,26.3 162.0,19.9 166.8,16.5 171.7,16.5 176.5,19.7 181.3,15.2 186.1,15.4 190.9,13.7 195.7,12.6 200.5,17.7 205.4,10.2 210.2,10.6 215.0,13.0 219.8,14.1 224.6,11.1 229.4,13.0 234.2,13.1 239.1,13.0 243.9,11.1 248.7,9.7 253.5,9.9 258.3,8.0 263.1,40.7 267.9,36.2 272.7,33.1 277.6,33.4 282.4,34.9 287.2,35.5 292.0,34.9" fill="none" stroke="#3fb950" stroke-width="1.6" stroke-linejoin="round"/><circle cx="292.0" cy="34.9" r="2.6" fill="#3fb950"/><text x="288" y="13" fill="#3fb950" font-size="10" text-anchor="end">11.0</text></svg></div>
+<div class="chart"><div class="ct">10Y Treasury futures · leveraged net short · last 10 weeks (k contracts)</div>
+  <svg viewBox="0 0 300 64" preserveAspectRatio="none" class="spark"><polyline points="8.0,8.0 39.6,19.3 71.1,22.6 102.7,26.3 134.2,43.3 165.8,51.3 197.3,42.0 228.9,56.0 260.4,52.8 292.0,48.6" fill="none" stroke="#d29922" stroke-width="1.6" stroke-linejoin="round"/><circle cx="292.0" cy="48.6" r="2.6" fill="#d29922"/><text x="288" y="13" fill="#d29922" font-size="10" text-anchor="end">-2,539</text></svg></div></div>
+
+
+<div class="sat">
+ <div class="sh"><b>National team · broad-base ETF net flows</b>
+  <span>data day 2026-12-21 · 35-ETF basket ·
+  shares basis, one session behind</span></div>
+ <div class="k3">
+  <div class="k"><div class="kt">LATEST SESSION</div>
+   <div class="kv">+16.0<i>bn CNY</i></div></div>
+  <div class="k"><div class="kt">LAST 5 SESSIONS</div>
+   <div class="kv">+53.9<i>bn CNY</i></div></div>
+  <div class="k"><div class="kt">LAST 21 SESSIONS</div>
+   <div class="kv">+204.2<i>bn CNY</i></div></div>
+ </div>
+ <div class="sparkwrap"><svg viewBox="0 0 880 76" preserveAspectRatio="none" class="spark"><polygon points="8.0,68.0 8.0,67.0 22.6,68.0 37.3,66.7 51.9,66.7 66.6,64.7 81.2,64.9 95.9,63.3 110.5,62.1 125.2,60.9 139.8,62.1 154.4,61.3 169.1,60.9 183.7,58.1 198.4,55.5 213.0,53.4 227.7,52.3 242.3,51.1 256.9,46.1 271.6,39.8 286.2,35.7 300.9,32.9 315.5,32.2 330.2,31.2 344.8,28.1 359.5,23.7 374.1,13.5 388.7,8.0 403.4,8.1 418.0,9.4 432.7,9.6 447.3,11.1 462.0,11.5 476.6,16.5 491.3,20.7 505.9,21.3 520.5,20.8 535.2,20.7 549.8,20.6 564.5,18.1 579.1,19.9 593.8,23.5 608.4,18.8 623.1,19.2 637.7,16.7 652.3,24.8 667.0,34.9 681.6,41.6 696.3,42.2 710.9,40.2 725.6,38.9 740.2,38.1 754.8,37.8 769.5,34.8 784.1,30.8 798.8,32.2 813.4,32.9 828.1,32.9 842.7,38.2 857.4,45.4 872.0,45.5 872.0,68.0" fill="#58a6ff" opacity=".10"/><polyline points="8.0,67.0 22.6,68.0 37.3,66.7 51.9,66.7 66.6,64.7 81.2,64.9 95.9,63.3 110.5,62.1 125.2,60.9 139.8,62.1 154.4,61.3 169.1,60.9 183.7,58.1 198.4,55.5 213.0,53.4 227.7,52.3 242.3,51.1 256.9,46.1 271.6,39.8 286.2,35.7 300.9,32.9 315.5,32.2 330.2,31.2 344.8,28.1 359.5,23.7 374.1,13.5 388.7,8.0 403.4,8.1 418.0,9.4 432.7,9.6 447.3,11.1 462.0,11.5 476.6,16.5 491.3,20.7 505.9,21.3 520.5,20.8 535.2,20.7 549.8,20.6 564.5,18.1 579.1,19.9 593.8,23.5 608.4,18.8 623.1,19.2 637.7,16.7 652.3,24.8 667.0,34.9 681.6,41.6 696.3,42.2 710.9,40.2 725.6,38.9 740.2,38.1 754.8,37.8 769.5,34.8 784.1,30.8 798.8,32.2 813.4,32.9 828.1,32.9 842.7,38.2 857.4,45.4 872.0,45.5" fill="none" stroke="#58a6ff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="872.0" cy="45.5" r="2.6" fill="#58a6ff"/><text x="868" y="13" fill="#58a6ff" font-size="10" text-anchor="end">187</text></svg>
+  <div class="ct">20-session rolling net subscription · last 60 sessions
+  (bn CNY, above zero = net buying)</div></div>
+ <table class="ixl"><thead><tr><th>Tracked index</th><th class="num">1d</th>
+ <th class="num">5d</th><th class="num">21d</th></tr></thead><tbody><tr><td class="nm">CSI 300</td><td class="num">+3.75</td><td class="num">+18.60</td><td class="num">+70.51</td></tr><tr><td class="nm">STAR 50</td><td class="num">+2.87</td><td class="num">+13.92</td><td class="num">+46.02</td></tr><tr><td class="nm">CSI 1000</td><td class="num">+4.02</td><td class="num">+11.17</td><td class="num">+40.10</td></tr><tr><td class="nm">ChiNext</td><td class="num">-1.00</td><td class="num">+0.88</td><td class="num">+28.16</td></tr><tr><td class="nm">CSI 500</td><td class="num">+4.08</td><td class="num">+9.72</td><td class="num">+24.30</td></tr><tr><td class="nm">CSI A500</td><td class="num">+0.93</td><td class="num">-2.18</td><td class="num">-10.43</td></tr></tbody></table>
+ <div class="note">Net flow = (shares today − shares prior session) × NAV per share.
+ It is an estimate, not a cash-flow tape, and excludes intraday.
+ <b>The basket is not Huijin's actual book</b>: it shows which way the broad-base
+ complex is moving, and cannot establish that Huijin itself is buying or selling.
+ Different source, different basis from L0–L4 above, and it does not enter the
+ state call. Source: leyscry/leyline-national-team-etf (derived from wwww1998).</div>
+</div>
+
+<div class="method">
+<b>What this can and cannot do (2021-08 → 2026-12, SPX forward 20 sessions,
+t-statistics corrected for overlapping windows)</b>
+<table>
+<tr><td>L1 Overnight price</td><td>No direction. SOFR−IORB sits below −3bp on 77% of
+sessions, so the state label carries no information; the "loose" bucket actually had a
+lower forward return (−1.26%). Only the 5-day jump alert is kept.</td></tr>
+<tr><td>L2 Collateral</td><td>The one layer with signal. On the residual after stripping
+the 20d 2Y move: loose → fwd20 +1.75% (t 2.3), tight → −0.02%. The raw premium correlates
++0.44 with cut pricing, hence the residual.</td></tr>
+<tr><td>L3 Auction absorption</td><td>Event driven, not backtestable. But it is the only
+gauge that needs no guess about what a rate level means: how much dealers were forced to
+take is a balance-sheet fact.</td></tr>
+<tr><td>L4 Leverage scale</td><td>No direction. Deepening / unwinding / flat show no
+difference in forward returns (t&lt;0.6), and crowded weeks were followed by +2.42% with
+89% hit rate. Scale and percentile are reported; it is not a long/short input.</td></tr>
+</table>
+Baseline: full-sample fwd20 +1.04%, 62% hit rate (2021-08 -> 2026-12, SPX). Every "loose" call has to beat that line — otherwise anything
+looks informative in a bull market.<br>
+It does not forecast direction. It answers three questions: which link in the pipe is
+stuck, how badly, and whether fragility has been pushed higher.
+</div></div></body></html>

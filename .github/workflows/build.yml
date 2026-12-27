@@ -1,0 +1,108 @@
+name: Run Private Python Scripts
+
+on:
+  workflow_dispatch:
+
+  schedule:
+    - cron: "0 0 * * *"
+    - cron: "0 12 * * *"
+
+concurrency:
+  group: leyline-build
+  cancel-in-progress: false
+
+jobs:
+  run:
+
+    runs-on: ubuntu-latest
+    env:
+      # 上传报告用，脚本内通过 os.environ["GH_TOKEN"] 读取，不再硬编码
+      GH_TOKEN: ${{ secrets.GHP_TOKEN }}
+      # FRED 官网 graph 接口对 GitHub runner 的 IP 段返回 403；有 key 时走 api.stlouisfed.org
+      # 免费 key：fredaccount.stlouisfed.org/apikeys。没配就退化为「无数据」而不是报错
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+    steps:
+      - name: Checkout current repository
+        uses: actions/checkout@v4
+
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Clone private repository
+        env:
+          GH_TOKEN: ${{ secrets.GHP_TOKEN }}
+        run: |
+          git clone \
+          https://${GH_TOKEN}@github.com/leyscry/Forbidden-Scroll.git
+
+
+      # ==========================================
+      # 进入仓库
+      # ==========================================
+
+      - name: Enter repository
+        run: |
+          cd Forbidden-Scroll
+          ls -la
+
+      - name: Generate requirements.txt
+        run: |
+          cd Forbidden-Scroll
+
+          pip install pipreqs
+
+          pipreqs . \
+            --force \
+            --ignore .git
+
+
+      - name: Install requirements
+        run: |
+          cd Forbidden-Scroll
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          
+      - name: Run stablecoin_split
+        run: |
+          cd Forbidden-Scroll
+          python stablecoin_split.py
+
+
+      - name: Run stablecoin_whole
+        run: |
+          cd Forbidden-Scroll
+          python stablecoin_whole.py
+
+
+      - name: Run baseLiquidity
+        run: |
+          cd Forbidden-Scroll
+          python baseLiquidity.py
+
+      - name: Run etf_flow_radar
+        run: |
+          cd Forbidden-Scroll
+          python etf_flow_radar.py
+
+      - name: Run liquidity_radar
+        env:
+          GH_TOKEN: ${{ secrets.GHP_TOKEN }}
+        run: |
+          cd Forbidden-Scroll
+          python liquidity_radar.py
+
+
+      # ==========================================
+      # 通知预览站立刻重建（跨仓只能 repository_dispatch）
+      # ==========================================
+      - name: Notify preview to rebuild
+        if: success()
+        run: |
+          curl --fail --silent --show-error -X POST \
+            -H "Authorization: token ${{ secrets.GHP_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/leyscry/LEYLINE-PREVIEW/dispatches \
+            -d '{"event_type":"reports-updated"}'
